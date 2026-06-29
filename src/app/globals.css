@@ -1,26 +1,228 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0d0e11;
+  --ink: #f4f3ef;
+  --muted: rgba(244, 243, 239, 0.60);
+  --gold: #e7c277;
+  --gold-soft: rgba(231, 194, 119, 0.16);
+  --gold-glow: rgba(231, 194, 119, 0.6);
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-2: rgba(255, 255, 255, 0.085);
+  --edge: rgba(255, 255, 255, 0.13);
+  --edge-hi: rgba(255, 255, 255, 0.28);
+  --tile: #f3f1ea;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* z-index scale */
+  --z-dropdown: 20;
+  --z-sticky: 60;
+  --z-modal-bg: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+  --z-tooltip: 110;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage);
+  --font-body: var(--font-hanken);
+  --font-mono: var(--font-space);
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-gold: var(--gold);
+  --color-edge: var(--edge);
+  --color-edge-hi: var(--edge-hi);
+  --color-glass: var(--glass);
+  --color-glass-2: var(--glass-2);
+  --color-gold-soft: var(--gold-soft);
+  --color-tile: var(--tile);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-hanken), "Hanken Grotesk", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ─── Surface primitive (formerly glass — solid dark surface) ─── */
+.glass {
+  background: rgba(255, 255, 255, 0.042);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 1px 0 var(--edge-hi),
+    0 1px 3px rgba(0, 0, 0, 0.5),
+    0 16px 40px -20px rgba(0, 0, 0, 0.7);
+}
+
+.glass-2 {
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 1px 0 var(--edge-hi),
+    0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* Nav bar keeps a subtle blur because it sits over content */
+.glass-nav {
+  background: rgba(13, 14, 17, 0.72);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 1px 0 var(--edge-hi),
+    0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* ─── Orchestrated entrance ─── */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  opacity: 0;
+  animation: rise 0.7s var(--ease) forwards;
+}
+
+/* ─── Gold underline draw ─── */
+@keyframes draw {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hl {
+  position: relative;
+  color: var(--ink);
+}
+
+.hl::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.06em;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--gold);
+  box-shadow: 0 0 16px var(--gold-soft);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: draw 0.7s 0.5s var(--ease) forwards;
+}
+
+/* ─── Scroll reveal ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ─── Footer / nav link hover (no event handlers needed in Server Components) ─── */
+.footer-link {
+  color: var(--muted);
+  transition: color 0.2s var(--ease);
+}
+.footer-link:hover {
+  color: var(--ink);
+}
+
+.foot-note {
+  color: var(--muted);
+}
+
+.product-cat-tag {
+  border-color: var(--edge);
+  color: var(--muted);
+}
+.product-cat-tag:hover {
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+/* ─── Skeleton shimmer ─── */
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,.04) 25%,
+    rgba(255,255,255,.10) 50%,
+    rgba(255,255,255,.04) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none !important;
+    background: rgba(255,255,255,.06) !important;
+  }
+}
+
+/* ─── Reduced motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .rise,
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hl::after {
+    transform: scaleX(1) !important;
+    animation: none !important;
+  }
 }
